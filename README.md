@@ -28,10 +28,11 @@ cses-input-getter <PROBLEM_ID> [OPTIONS]
 | `-f, --file <FILE>` | Load from a local HTML file (offline mode) |
 | `-j, --json` | Output as JSON |
 | `-t, --test-files` | Generate test files from examples |
-| `--name <NAME>` | Base name for generated test files (**required** with `-t`) |
+| `--cpp` | Generate a C++ solution template with I/O boilerplate |
+| `--name <NAME>` | Base name for generated files (used with `-t` or `--cpp`; defaults to problem ID for `--cpp`) |
 | `--in <EXT>` | Input file extension (default: `in`) |
 | `--sol <EXT>` | Solution/output file extension (default: `sol`) |
-| `-o, --output-dir <DIR>` | Output directory for test files (default: `.`) |
+| `-o, --output-dir <DIR>` | Output directory for generated files (default: `.`) |
 | `-h, --help` | Print help |
 
 ### Examples
@@ -52,6 +53,18 @@ $ cses-input-getter 1068 -t --name=1
 $ cses-input-getter 1068 -t --name=2 --sol=sl --in=i
 #   → 2.i
 #   → 2.sl
+
+# Generate a C++ solution template with I/O boilerplate
+$ cses-input-getter 1647 --cpp
+#   → 1647.cpp  (with includes, main(), variable declarations, reading code)
+
+# Custom name for the C++ template
+$ cses-input-getter 1068 --cpp --name=weird
+#   → weird.cpp
+
+# Output template to a subdirectory
+$ cses-input-getter 1647 --cpp -o ./solutions
+#   → solutions/1647.cpp
 
 # Multiple examples are numbered sequentially
 $ cses-input-getter 1193 -t --name=prob

@@ -3,6 +3,7 @@ mod example;
 mod fetcher;
 mod format;
 mod parser;
+mod template;
 mod types;
 mod writer;
 
@@ -10,6 +11,7 @@ use clap::Parser;
 use std::process;
 
 /// Extract input/output examples and constraints from CSES problems.
+/// Generate test files, solution templates, and export to JSON.
 #[derive(Parser, Debug)]
 #[command(name = "cses-input-getter", about = "Extract input/output examples and constraints from CSES problems", version)]
 struct Cli {
@@ -28,7 +30,11 @@ struct Cli {
     #[arg(short = 't', long = "test-files")]
     test_files: bool,
 
-    /// Base name for test files (required with --test-files)
+    /// Generate a C++ solution template with I/O boilerplate
+    #[arg(long = "cpp")]
+    cpp: bool,
+
+    /// Base name for generated files (used with --test-files or --cpp)
     #[arg(long = "name")]
     name: Option<String>,
 
@@ -40,7 +46,7 @@ struct Cli {
     #[arg(long = "sol", default_value = "sol")]
     sol_ext: String,
 
-    /// Output directory for test files (default: current directory)
+    /// Output directory for generated files (default: current directory)
     #[arg(short = 'o', long = "output-dir", default_value = ".")]
     output_dir: String,
 }
@@ -93,6 +99,16 @@ fn main() {
         println!("\nGenerating test files...");
         if let Err(e) = writer::write_test_files(&problem, name, &cli.in_ext, &cli.sol_ext, &cli.output_dir) {
             eprintln!("Error writing test files: {}", e);
+            process::exit(1);
+        }
+    }
+
+    // Step 5: Generate C++ template if requested
+    if cli.cpp {
+        let name = cli.name.clone().unwrap_or_else(|| format!("{}", cli.problem_id));
+        println!("\nGenerating C++ template...");
+        if let Err(e) = template::write_cpp_template(&problem, &name, &cli.output_dir) {
+            eprintln!("Error writing C++ template: {}", e);
             process::exit(1);
         }
     }
